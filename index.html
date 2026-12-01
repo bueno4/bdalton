@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B. Dalton — Biblioteca &amp; Acervo Literário</title>
+
+  <!-- Google Fonts: Cormorant Garamond, Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Folha de Estilos Externa -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header Mobile -->
+  <header class="mobile-header">
+    <div>
+      <span class="brand-title">B. Dalton</span>
+    </div>
+    <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Abrir menu de navegação">
+      <i data-lucide="menu"></i>
+    </button>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <!-- Sidebar Lateral Fixa -->
+  <aside class="sidebar" id="sidebar" aria-label="Menu Principal B. Dalton">
+    <div>
+      <div class="brand-block">
+        <span class="brand-eyebrow">Est. 1966 • Booksellers</span>
+        <div class="brand-title">B. Dalton</div>
+        <p class="brand-subtitle">Curadoria Literária &amp; Acervo</p>
+      </div>
+
+      <nav class="nav-menu" role="tablist">
+        <button type="button" class="nav-item active" data-route="acervo">
+          <i data-lucide="search"></i>
+          <span>Acervo &amp; Busca Global</span>
+        </button>
+
+        <button type="button" class="nav-item" data-route="emprestimos">
+          <i data-lucide="book-open-check"></i>
+          <span>Balcão de Empréstimos</span>
+        </button>
+
+        <button type="button" class="nav-item" data-route="membros">
+          <i data-lucide="users"></i>
+          <span>Membros &amp; Contas</span>
+        </button>
+
+        <button type="button" class="nav-item" data-route="cadastrar-livro">
+          <i data-lucide="bookmark-plus"></i>
+          <span>Cadastrar Novo Livro</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-stats">
+        <div class="mini-stat">
+          <strong id="stat-exemplares">0</strong>
+          <span>Exemplares</span>
+        </div>
+        <div class="mini-stat">
+          <strong id="stat-abertos">0</strong>
+          <span>Em Aberto</span>
+        </div>
+      </div>
+      <div>Sistema de Gestão Editorial • v2.4</div>
+    </div>
+  </aside>
+
+  <!-- Área de Trabalho Principal -->
+  <main class="workspace">
+
+    <!-- ====================================================================
+         VISÃO 1: ACERVO & BUSCA GLOBAL
+         ==================================================================== -->
+    <section id="view-acervo" class="view-section active">
+      <header class="editorial-header">
+        <div>
+          <span class="editorial-kicker">
+            <i data-lucide="library" style="width:14px;height:14px;"></i>
+            Catálogo Oficial &amp; Exploração Mundial
+          </span>
+          <h1 class="editorial-title">Acervo Literário B. Dalton</h1>
+          <p class="editorial-lead">
+            Consulte a disponibilidade imediata nas estantes da biblioteca ou pesquise no catálogo mundial do Google Books para importar novas obras.
+          </p>
+        </div>
+      </header>
+
+      <!-- Barra de Busca Híbrida -->
+      <div class="search-hero">
+        <div class="search-mode-switch" role="tablist">
+          <button type="button" class="mode-pill active" data-search-mode="local">
+            <i data-lucide="book-marked" style="width:16px;height:16px;"></i>
+            Acervo B. Dalton
+          </button>
+          <button type="button" class="mode-pill" data-search-mode="global">
+            <i data-lucide="globe" style="width:16px;height:16px;"></i>
+            Pesquisar no Catálogo Mundial (Google Books API)
+          </button>
+        </div>
+
+        <!-- Controles Modo Local -->
+        <div id="local-search-controls" class="search-bar-row">
+          <div class="search-input-wrap">
+            <i data-lucide="search"></i>
+            <input
+              type="search"
+              id="input-busca-local"
+              class="search-input-large"
+              placeholder="Buscar no acervo por título, autor ou palavra-chave..."
+            >
+          </div>
+
+          <select id="filtro-status-acervo" class="form-control" aria-label="Filtrar por disponibilidade">
+            <option value="todos">Status: Todos</option>
+            <option value="disponiveis">Disponíveis</option>
+            <option value="esgotados">Esgotados</option>
+          </select>
+
+          <select id="filtro-genero-acervo" class="form-control" aria-label="Filtrar por gênero">
+            <option value="todos">Gênero: Todos</option>
+          </select>
+
+          <button type="button" class="btn btn-outline" id="btn-limpar-filtros">
+            Limpar
+          </button>
+        </div>
+
+        <!-- Controles Modo Global (Google Books API) -->
+        <form id="form-busca-global" class="search-bar-row" style="display:none;">
+          <div class="search-input-wrap" style="grid-column: span 3;">
+            <i data-lucide="search"></i>
+            <input
+              type="search"
+              id="input-busca-global"
+              class="search-input-large"
+              placeholder="Digite qualquer livro ou autor do mundo (ex: Dom Casmurro, Clean Code, Harry Potter)..."
+            >
+          </div>
+
+          <button type="submit" class="btn btn-gold" id="btn-executar-busca-global">
+            <i data-lucide="sparkles"></i>
+            Buscar no Catálogo Mundial
+          </button>
+        </form>
+      </div>
+
+      <!-- Grade de Resultados -->
+      <div id="acervo-grid-container" class="books-grid"></div>
+    </section>
+
+    <!-- ====================================================================
+         VISÃO 2: BALCÃO DE EMPRÉSTIMOS E HISTÓRICO
+         ==================================================================== -->
+    <section id="view-emprestimos" class="view-section">
+      <header class="editorial-header">
+        <div>
+          <span class="editorial-kicker">
+            <i data-lucide="arrow-left-right" style="width:14px;height:14px;"></i>
+            Circulação de Obras
+          </span>
+          <h1 class="editorial-title">Balcão de Empréstimos</h1>
+          <p class="editorial-lead">
+            Registre retiradas de exemplares disponíveis e acompanhe o histórico completo de devoluções da biblioteca.
+          </p>
+        </div>
+      </header>
+
+      <!-- Formulário de Novo Empréstimo -->
+      <div class="surface-card" style="margin-bottom: 1.75rem;">
+        <div class="surface-card-header">
+          <h2 class="surface-card-title">Registrar Novo Empréstimo</h2>
+          <span class="badge badge-gold">Controle Automático de Estoque</span>
+        </div>
+
+        <form id="form-novo-emprestimo" class="loan-desk-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="loan-book-select">Obra Disponível *</label>
+            <select id="loan-book-select" class="form-control" required></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="loan-user-select">Membro Leitor *</label>
+            <select id="loan-user-select" class="form-control" required></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="loan-date-input">Data de Retirada *</label>
+            <input type="date" id="loan-date-input" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="loan-due-input">Previsão de Devolução *</label>
+            <input type="date" id="loan-due-input" class="form-control" required>
+          </div>
+
+          <div class="loan-desk-submit">
+            <button type="submit" class="btn btn-primary" style="width:100%;">
+              <i data-lucide="check-circle-2"></i>
+              Confirmar Retirada
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Histórico Completo de Empréstimos -->
+      <div class="surface-card">
+        <div class="surface-card-header">
+          <div>
+            <h2 class="surface-card-title">Histórico de Circulação</h2>
+          </div>
+
+          <div class="history-toolbar">
+            <div class="filter-pills" id="loan-status-pills">
+              <button type="button" class="filter-pill active" data-loan-filter="todos">Todos</button>
+              <button type="button" class="filter-pill" data-loan-filter="Em aberto">Em aberto</button>
+              <button type="button" class="filter-pill" data-loan-filter="Devolvido">Devolvidos</button>
+            </div>
+
+            <div class="search-input-wrap" style="min-width: 260px;">
+              <i data-lucide="search" style="width:16px;height:16px;left:0.8rem;"></i>
+              <input
+                type="search"
+                id="input-busca-historico"
+                class="form-control"
+                style="padding-left: 2.3rem;"
+                placeholder="Filtrar por livro, autor ou membro..."
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Obra</th>
+                <th>Autor</th>
+                <th>Membro Leitor</th>
+                <th>Data do Empréstimo</th>
+                <th>Data da Devolução</th>
+                <th>Status</th>
+                <th style="text-align:right;">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-historico-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VISÃO 3: MEMBROS & CONTAS (PORTAL DO LEITOR)
+         ==================================================================== -->
+    <section id="view-membros" class="view-section">
+      <header class="editorial-header">
+        <div>
+          <span class="editorial-kicker">
+            <i data-lucide="id-card" style="width:14px;height:14px;"></i>
+            Portal do Leitor
+          </span>
+          <h1 class="editorial-title">Membros &amp; Credenciais</h1>
+          <p class="editorial-lead">
+            Emita carteirinhas oficiais da B. Dalton e acompanhe os exemplares atualmente sob posse de cada leitor.
+          </p>
+        </div>
+      </header>
+
+      <div class="members-layout">
+        <!-- Formulário de Cadastro de Membro -->
+        <div class="surface-card">
+          <div class="surface-card-header">
+            <h2 class="surface-card-title">Emitir Nova Carteirinha</h2>
+          </div>
+
+          <!-- Cartão Preview Dinâmico -->
+          <div class="library-pass-preview" aria-hidden="true">
+            <div class="pass-top">
+              <span>B. Dalton Library Pass</span>
+              <span id="preview-card-code">BD-2026-004</span>
+            </div>
+            <div class="pass-holder" id="preview-card-name">Nome do Leitor</div>
+            <div class="pass-meta">
+              <span id="preview-card-category">Leitor Geral</span>
+              <span>Membro Oficial</span>
+            </div>
+          </div>
+
+          <form id="form-novo-membro" style="display:flex;flex-direction:column;gap:0.85rem;" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="member-name">Nome Completo *</label>
+              <input type="text" id="member-name" class="form-control" placeholder="Ex: Helena Vasconcelos" required>
+              <span class="field-error" id="err-member-name"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="member-email">E-mail Institucional ou Pessoal *</label>
+              <input type="email" id="member-email" class="form-control" placeholder="Ex: helena@literatura.com.br" required>
+              <span class="field-error" id="err-member-email"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="member-cpf">CPF / Documento *</label>
+              <input type="text" id="member-cpf" class="form-control" placeholder="000.000.000-00" maxlength="14" required>
+              <span class="field-error" id="err-member-cpf"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="member-phone">Telefone *</label>
+              <input type="text" id="member-phone" class="form-control" placeholder="(11) 99999-9999" maxlength="15" required>
+              <span class="field-error" id="err-member-phone"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="member-category">Categoria de Leitor *</label>
+              <select id="member-category" class="form-control" required>
+                <option value="Leitor Geral">Leitor Geral</option>
+                <option value="Estudante">Estudante</option>
+                <option value="Pesquisador">Pesquisador</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.4rem;">
+              <i data-lucide="user-plus"></i>
+              Registrar Membro B. Dalton
+            </button>
+          </form>
+        </div>
+
+        <!-- Lista de Membros Cadastrados -->
+        <div>
+          <div class="surface-card-header" style="margin-bottom:1rem;">
+            <h2 class="surface-card-title">Leitores Credenciados (<span id="members-count-label">0</span>)</h2>
+          </div>
+          <div id="members-cards-container" class="members-cards-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VISÃO 4: CADASTRAR NOVO LIVRO
+         ==================================================================== -->
+    <section id="view-cadastrar-livro" class="view-section">
+      <header class="editorial-header">
+        <div>
+          <span class="editorial-kicker">
+            <i data-lucide="feather" style="width:14px;height:14px;"></i>
+            Catalogação Manual
+          </span>
+          <h1 class="editorial-title">Incorporar Obra ao Acervo</h1>
+          <p class="editorial-lead">
+            Adicione manualmente livros físicos, edições raras ou doações ao catálogo oficial da B. Dalton.
+          </p>
+        </div>
+      </header>
+
+      <div class="surface-card">
+        <div class="catalog-form-layout">
+          <form id="form-cadastrar-livro" style="display:flex;flex-direction:column;gap:1.1rem;" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="book-title-input">Título da Obra *</label>
+              <input type="text" id="book-title-input" class="form-control" placeholder="Ex: Grande Sertão: Veredas" required>
+            </div>
+
+            <div class="form-two-cols">
+              <div class="form-group">
+                <label class="form-label" for="book-author-input">Autor(a) *</label>
+                <input type="text" id="book-author-input" class="form-control" placeholder="Ex: João Guimarães Rosa" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="book-genre-input">Gênero / Categoria *</label>
+                <input type="text" id="book-genre-input" class="form-control" placeholder="Ex: Literatura Brasileira" required>
+              </div>
+            </div>
+
+            <div class="form-two-cols">
+              <div class="form-group">
+                <label class="form-label" for="book-qty-input">Quantidade de Exemplares *</label>
+                <input type="number" id="book-qty-input" class="form-control" min="1" value="2" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="book-cover-input">URL da Capa (Opcional)</label>
+                <input type="url" id="book-cover-input" class="form-control" placeholder="https://...">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="book-synopsis-input">Sinopse / Nota Editorial</label>
+              <textarea id="book-synopsis-input" class="form-control" rows="3" placeholder="Breve descrição sobre a edição ou conteúdo da obra..."></textarea>
+            </div>
+
+            <div style="display:flex;gap:0.85rem;justify-content:flex-end;margin-top:0.5rem;">
+              <button type="reset" class="btn btn-outline" id="btn-reset-book-form">Limpar Campos</button>
+              <button type="submit" class="btn btn-primary">
+                <i data-lucide="plus-circle"></i>
+                Catalogar Obra na B. Dalton
+              </button>
+            </div>
+          </form>
+
+          <div class="cover-preview-box">
+            <span class="editorial-kicker" style="margin:0;">Pré-visualização da Capa</span>
+            <img
+              id="new-book-cover-preview"
+              src="https://placehold.co/240x360/143628/FAF8F5?text=B.+Dalton%0AEdicao+Oficial"
+              alt="Pré-visualização da capa do livro"
+              class="book-cover-img"
+            >
+            <p style="font-size:0.78rem;color:var(--ink-muted);">
+              Caso não informe uma URL de capa, geraremos automaticamente uma encadernação padrão B. Dalton.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Stack de Notificações Toast -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Script Principal Externo -->
+  <script src="app.js"></script>
+</body>
+</html>
